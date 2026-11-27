@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js / Frontend builds
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/coverage/
+
+# NestJS / Backend builds
+backend/dist/
+backend/coverage/
+
+# Environment variables (NEVER commit real secrets)
+.env
+.env.*
+!.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Logs & diagnostics
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Archives & local backups
+*.zip
+*.tar.gz
+*.bak
+
+# Master prompt / internal working notes (keep if desired, ignore temp)
+*.tmp

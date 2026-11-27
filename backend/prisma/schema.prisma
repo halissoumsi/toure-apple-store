@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProductCategory {
+  Smartphone
+  Ordinateur
+  Console
+  Accessoire
+}
+
+enum ProductCondition {
+  Neuf
+  Occasion
+}
+
+enum OrderStatus {
+  PENDING_CONFIRMATION
+  CONFIRMED
+  PREPARING
+  DELIVERED
+  CANCELLED
+}
+
+enum AdminRole {
+  OWNER
+  STAFF
+}
+
+model Product {
+  id              String          @id @default(cuid())
+  slug            String          @unique
+  name            String
+  brand           String
+  category        ProductCategory
+  description     String
+  longDescription String?
+  specs           String[]
+  featured        Boolean         @default(false)
+  active          Boolean         @default(true)
+  /// Prix en FCFA (null tant que le tarif reste "Sur demande")
+  priceFcfa       Int?
+  /// Stock réel uniquement lorsqu'une gestion d'inventaire boutique est active
+  stockQuantity   Int?
+  images          ProductImage[]
+  orderItems      OrderItem[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([category, active])
+  @@index([brand])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  url       String
+  alt       String
+  position  Int     @default(0)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+model Order {
+  id                String      @id @default(cuid())
+  reference         String      @unique
+  customerName      String
+  customerPhone     String
+  deliveryAddress   String
+  paymentPreference String
+  deliverySlot      String?
+  note              String?
+  promoCode         String?
+  /// Total recalculé exclusivement côté serveur lorsque tous les articles ont un prix confirmé
+  totalFcfa         Int?
+  status            OrderStatus @default(PENDING_CONFIRMATION)
+  items             OrderItem[]
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id             String           @id @default(cuid())
+  orderId        String
+  productId      String?
+  productName    String
+  condition      ProductCondition @default(Neuf)
+  quantity       Int
+  unitPriceFcfa  Int?
+  order          Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product        Product?         @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  role         AdminRole @default(STAFF)
+  active       Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}

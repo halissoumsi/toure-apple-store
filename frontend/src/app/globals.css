@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Surfaces — Galerie Cotonou (Lumière naturelle & Albâtre) */
+  --bg-canvas: #f7f5f0;
+  --bg-surface: #ffffff;
+  --bg-studio: #f1efe9;
+  --bg-subtle: #ece8df;
+  --bg-obsidian: #111315;
+
+  /* Encres & Contraste WCAG AA+ */
+  --ink-primary: #141517;
+  --ink-secondary: #55534c;
+  --ink-muted: #6e6b63;
+  --ink-on-dark: #f5f3ee;
+
+  /* Accents maîtrisés */
+  --accent-cedar: #135d43;
+  --accent-cedar-hover: #0e4833;
+  --accent-cedar-soft: #e6f0ec;
+  --accent-whatsapp: #166b3e;
+  --accent-whatsapp-hover: #115430;
+  --accent-bronze: #8c5e26;
+
+  /* Bordures & Ombres */
+  --border-hairline: #e3dfd5;
+  --shadow-card: 0 1px 2px rgba(17, 19, 21, 0.04),
+    0 8px 24px -14px rgba(17, 19, 21, 0.08);
+  --shadow-hover: 0 14px 32px -14px rgba(17, 19, 21, 0.14);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: clip;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--accent-cedar);
+    outline-offset: 2px;
+  }
+}
+
+/* Skip link accessibilité clavier */
+.skip-link {
+  position: absolute;
+  top: -120px;
+  left: 16px;
+  z-index: 100;
+  padding: 10px 18px;
+  background-color: var(--accent-cedar);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.875rem;
+  border-radius: 0 0 10px 10px;
+  transition: top 150ms ease;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
