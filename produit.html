@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">Produit • Touré Apple Store</title>
+    <meta name="description" content="Détails produit — Touré Apple Store, Cotonou, Bénin. Smartphones, MacBook, PlayStation authentiques.">
+
+    <meta property="og:type" content="product">
+    <meta property="og:title" id="og-title" content="Produit — Touré Apple Store">
+    <meta property="og:description" id="og-desc" content="Découvrez ce produit chez Touré Apple Store. Livraison au Bénin.">
+    <meta property="og:image" id="og-image" content="assets/images/logo.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="icon" href="assets/images/logo.png">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Aller au contenu principal</a>
+
+    <nav class="navbar" id="main-nav" role="navigation" aria-label="Navigation principale"></nav>
+
+    <main id="main-content">
+        <div class="container" style="padding-top:var(--space-10);padding-bottom:var(--space-20);" id="product-content">
+            <!-- Loader initial -->
+            <div class="loader">
+                <div>
+                    <div class="spinner"></div>
+                    <p class="loader__text">Chargement du produit...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer id="main-footer"></footer>
+
+    <script src="assets/js/products.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script>
+        function renderProductDetail() {
+            renderNavbar('boutique');
+            renderFooter('minimal');
+
+            var params = new URLSearchParams(window.location.search);
+            var productId = params.get('id');
+            var container = document.getElementById('product-content');
+
+            if (!productId) {
+                container.innerHTML =
+                    '<div style="max-width:480px;margin:0 auto;text-align:center;padding:80px 0;">' +
+                        '<h2 style="font-size:1.5rem;font-weight:600;margin-bottom:12px;">Produit introuvable</h2>' +
+                        '<p style="color:var(--text-secondary);margin-bottom:32px;">Le produit demandé n\'existe pas ou a été retiré.</p>' +
+                        '<a href="boutique.html" class="btn btn--primary btn--sm">Retourner à la boutique</a>' +
+                    '</div>';
+                return;
+            }
+
+            var product = getProductById(productId);
+            if (!product) {
+                container.innerHTML = '<div style="text-align:center;padding:80px 0;color:var(--red-400);">Produit non trouvé.</div>';
+                return;
+            }
+
+            // Mettre à jour le titre et les meta
+            document.getElementById('page-title').textContent = product.name + ' • Touré Apple Store';
+            var ogTitle = document.getElementById('og-title');
+            var ogDesc = document.getElementById('og-desc');
+            var ogImage = document.getElementById('og-image');
+            if (ogTitle) ogTitle.setAttribute('content', product.name + ' — Touré Apple Store');
+            if (ogDesc) ogDesc.setAttribute('content', product.description);
+            if (ogImage) ogImage.setAttribute('content', product.image);
+
+            // Récupérer les produits liés (même catégorie)
+            var related = products.filter(function(p) {
+                return p.id !== product.id && p.category === product.category;
+            }).slice(0, 3);
+
+            var relatedHTML = related.map(function(r) {
+                return '<a href="produit.html?id=' + encodeURIComponent(r.id) + '" class="related-card__item">' +
+                    '<div class="related-card__thumb">' +
+                        '<img src="' + escapeHTML(r.image) + '" alt="' + escapeHTML(r.name) + '" loading="lazy" onerror="handleImageError(this)">' +
+                    '</div>' +
+                    '<div style="flex:1;min-width:0;">' +
+                        '<div class="related-card__item-name">' + escapeHTML(r.name) + '</div>' +
+                        '<div class="related-card__item-brand">' + escapeHTML(r.brand) + '</div>' +
+                    '</div>' +
+                '</a>';
+            }).join('');
+
+            var specsHTML = product.specs.map(function(spec) {
+                return '<div class="spec-item">' +
+                    '<div class="spec-item__dot"></div>' +
+                    '<div>' + escapeHTML(spec) + '</div>' +
+                '</div>';
+            }).join('');
+
+            var popularBadge = product.popular
+                ? '<div class="product-detail__popular-badge">Best-seller</div>'
+                : '';
+
+            container.innerHTML =
+                '<div class="product-detail__grid">' +
+                    '<!-- Galerie Image -->' +
+                    '<div>' +
+                        '<div class="product-detail__gallery">' +
+                            '<img id="main-image" src="' + escapeHTML(product.image) + '" alt="' + escapeHTML(product.name) + '" ' +
+                                 'class="product-detail__main-image" onerror="handleImageError(this)">' +
+                        '</div>' +
+                        '<div class="product-detail__thumbs">' +
+                            '<div class="product-detail__thumb" onclick="document.getElementById(\'main-image\').src=\'' + escapeHTML(product.image) + '\'">' +
+                                '<img src="' + escapeHTML(product.image) + '" alt="Miniature" loading="lazy">' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>' +
+
+                    '<!-- Infos Produit -->' +
+                    '<div class="product-detail__info">' +
+                        '<div class="product-detail__breadcrumb">' + escapeHTML(product.brand) + ' • ' + escapeHTML(product.category) + '</div>' +
+                        '<h1 class="product-detail__name">' + escapeHTML(product.name) + '</h1>' +
+                        (popularBadge ? '<div class="product-detail__meta">' + popularBadge + '</div>' : '') +
+
+                        '<div class="product-detail__pricing">' +
+                            '<div class="product-detail__pricing-label">PRIX</div>' +
+                            '<div class="product-detail__pricing-value">Sur demande</div>' +
+                            '<div class="product-detail__pricing-note">Contactez-nous pour un devis personnalisé</div>' +
+                        '</div>' +
+
+                        '<!-- État du produit -->' +
+                        '<div class="product-detail__condition" style="margin-bottom:var(--space-6);">' +
+                            '<div class="form-group">' +
+                                '<label style="font-size:0.75rem;font-weight:600;letter-spacing:0.1em;color:var(--text-secondary);margin-bottom:6px;display:block;">ÉTAT SOUHAITÉ</label>' +
+                                '<div class="condition-selector">' +
+                                    '<label>' +
+                                        '<input type="radio" name="product-condition" value="Neuf" checked onchange="updateWhatsAppLinkAndCondition()">' +
+                                        '<span>Neuf</span>' +
+                                    '</label>' +
+                                    '<label>' +
+                                        '<input type="radio" name="product-condition" value="Occasion" onchange="updateWhatsAppLinkAndCondition()">' +
+                                        '<span>Occasion</span>' +
+                                    '</label>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>' +
+
+                        '<div class="product-detail__cta-group">' +
+                            '<a id="wa-discuss-btn" href="' + getWhatsAppLink(product.name, 'État souhaité : Neuf') + '" target="_blank" rel="noopener noreferrer" ' +
+                               'class="btn btn--whatsapp btn--full btn--lg">Discuter du prix sur WhatsApp</a>' +
+                            '<button class="btn btn--emerald-outline btn--full" onclick="handleProductPageAddToCart()">' +
+                                '<svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"/></svg>' +
+                                ' Ajouter à ma sélection' +
+                            '</button>' +
+                        '</div>' +
+
+                        '<div class="product-detail__payment-info">' +
+                            'Livraison disponible partout au Bénin.<br>' +
+                            'Paiement accepté : <strong>MTN Moov</strong> ou espèces à la livraison.' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
+
+                '<!-- Description & Specs -->' +
+                '<div class="product-detail__grid" style="margin-top:var(--space-6);">' +
+                    '<div class="product-detail__description">' +
+                         '<h2 class="product-detail__section-title">Description du produit</h2>' +
+                         '<p class="product-detail__text">' + escapeHTML(product.longDescription || product.description) + '</p>' +
+                    '</div>' +
+                    '<div>' +
+                        '<div class="related-card">' +
+                            '<div class="related-card__title">Vous pourriez aussi aimer</div>' +
+                            '<div class="related-card__list">' + relatedHTML + '</div>' +
+                            '<a href="boutique.html" class="related-card__link">Explorer toute la boutique →</a>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
+
+                '<!-- Avis Clients -->' +
+                '<div style="margin-top:var(--space-16); border-top:1px solid var(--border-color); padding-top:var(--space-12);">' +
+                    '<div class="product-detail__grid">' +
+                        '<div>' +
+                            '<h2 class="product-detail__section-title">Avis clients</h2>' +
+                            '<div id="reviews-list" style="display:flex; flex-direction:column; gap:var(--space-4); margin-top:var(--space-6);">' +
+                                '<!-- Rempli par JS -->' +
+                            '</div>' +
+                        '</div>' +
+                        '<div>' +
+                            '<div class="related-card">' +
+                                '<div class="related-card__title">Laisser un avis</div>' +
+                                '<form id="review-form" onsubmit="handleReviewSubmit(event)" class="contact-form" style="gap:var(--space-4);">' +
+                                    '<div class="form-group">' +
+                                        '<label for="review-author" style="font-size:0.75rem;font-weight:600;letter-spacing:0.1em;color:var(--text-secondary);margin-bottom:6px;display:block;">VOTRE NOM</label>' +
+                                        '<input type="text" id="review-author" required class="form-input" placeholder="Ex: Jean D.">' +
+                                    '</div>' +
+                                    '<div class="form-group">' +
+                                        '<label for="review-rating" style="font-size:0.75rem;font-weight:600;letter-spacing:0.1em;color:var(--text-secondary);margin-bottom:6px;display:block;">NOTE</label>' +
+                                        '<select id="review-rating" required class="form-input" style="background:var(--slate-900);">' +
+                                            '<option value="5">★★★★★ (5/5)</option>' +
+                                            '<option value="4">★★★★☆ (4/5)</option>' +
+                                             '<option value="3">★★★☆☆ (3/5)</option>' +
+                                             '<option value="2">★★☆☆☆ (2/5)</option>' +
+                                             '<option value="1">★☆☆☆☆ (1/5)</option>' +
+                                        '</select>' +
+                                    '</div>' +
+                                    '<div class="form-group">' +
+                                        '<label for="review-comment" style="font-size:0.75rem;font-weight:600;letter-spacing:0.1em;color:var(--text-secondary);margin-bottom:6px;display:block;">VOTRE COMMENTAIRE</label>' +
+                                        '<textarea id="review-comment" required rows="3" class="form-input" placeholder="Partagez votre expérience..."></textarea>' +
+                                    '</div>' +
+                                    '<button type="submit" class="btn btn--primary btn--full" style="padding:10px 0;border-radius:var(--radius-lg);">Publier l\'avis</button>' +
+                                '</form>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+
+            updateCartCount();
+            renderReviews();
+        }
+
+        function updateWhatsAppLinkAndCondition() {
+            var params = new URLSearchParams(window.location.search);
+            var productId = params.get('id');
+            var product = getProductById(productId);
+            if (!product) return;
+
+            var condition = document.querySelector('input[name="product-condition"]:checked').value;
+            var waBtn = document.getElementById('wa-discuss-btn');
+            if (waBtn) {
+                waBtn.href = getWhatsAppLink(product.name, "État souhaité : " + condition);
+            }
+        }
+
+        function handleProductPageAddToCart() {
+            var params = new URLSearchParams(window.location.search);
+            var productId = params.get('id');
+            if (!productId) return;
+
+            var condition = document.querySelector('input[name="product-condition"]:checked').value;
+            addToCart(productId, 1, condition);
+        }
+
+        function renderReviews() {
+            var params = new URLSearchParams(window.location.search);
+            var productId = params.get('id');
+            var listContainer = document.getElementById('reviews-list');
+            if (!listContainer || !productId) return;
+
+            // Charger les avis statiques
+            var staticReviews = (productReviews && productReviews[productId]) || [];
+            
+            // Charger les avis du localStorage
+            var localReviews = JSON.parse(localStorage.getItem('toure_reviews_' + productId)) || [];
+            
+            // Combiner
+            var allReviews = staticReviews.concat(localReviews);
+
+            if (allReviews.length === 0) {
+                listContainer.innerHTML = '<p style="color:var(--text-secondary);">Aucun avis pour le moment. Soyez le premier à donner votre avis !</p>';
+                return;
+            }
+
+            listContainer.innerHTML = allReviews.map(function(r) {
+                var stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+                return '<div style="background:var(--slate-900); border:1px solid var(--border-color); padding:var(--space-4); border-radius:var(--radius-lg); margin-bottom:var(--space-2);">' +
+                    '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-2);">' +
+                        '<div style="font-weight:600; color:var(--white);">' + escapeHTML(r.author) + '</div>' +
+                        '<div style="color:var(--emerald-400); font-family:monospace; font-size:0.875rem;">' + stars + '</div>' +
+                    '</div>' +
+                    '<div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">' + escapeHTML(r.date) + '</div>' +
+                    '<p style="color:var(--slate-300); margin-top:var(--space-2); font-size:0.9rem;">' + escapeHTML(r.comment) + '</p>' +
+                '</div>';
+            }).join('');
+        }
+
+        function handleReviewSubmit(e) {
+            e.preventDefault();
+            var params = new URLSearchParams(window.location.search);
+            var productId = params.get('id');
+            if (!productId) return;
+
+            var author = document.getElementById('review-author').value.trim();
+            var rating = parseInt(document.getElementById('review-rating').value);
+            var comment = document.getElementById('review-comment').value.trim();
+
+            if (!author || !comment) return;
+
+            var newReview = {
+                author: author,
+                rating: rating,
+                comment: comment,
+                date: new Date().toISOString().split('T')[0]
+            };
+
+            var localReviews = JSON.parse(localStorage.getItem('toure_reviews_' + productId)) || [];
+            localReviews.push(newReview);
+            localStorage.setItem('toure_reviews_' + productId, JSON.stringify(localReviews));
+
+            showToast('Votre avis a été publié !', 'success');
+            e.target.reset();
+            renderReviews();
+        }
+
+        window.updateWhatsAppLinkAndCondition = updateWhatsAppLinkAndCondition;
+        window.handleProductPageAddToCart = handleProductPageAddToCart;
+        window.handleReviewSubmit = handleReviewSubmit;
+
+        document.addEventListener('DOMContentLoaded', renderProductDetail);
+    </script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Panier • Touré Apple Store</title>
+    <meta name="description" content="Votre panier de sélection — Touré Apple Store. Finalisez votre commande et recevez vos produits à Cotonou et partout au Bénin.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="icon" href="assets/images/logo.png">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Aller au contenu principal</a>
+
+    <nav class="navbar" id="main-nav" role="navigation" aria-label="Navigation principale"></nav>
+
+    <main id="main-content">
+        <div style="max-width:896px;margin:0 auto;padding:var(--space-10) var(--container-px) var(--space-20);">
+            <h1 class="page-title">Mon panier</h1>
+            <p class="page-subtitle" style="margin-bottom:var(--space-10);">Votre sélection de produits. Les prix et disponibilités seront confirmés par WhatsApp.</p>
+
+            <div id="cart-content" aria-live="polite">
+                <!-- Rempli par JS -->
+            </div>
+        </div>
+    </main>
+
+    <footer id="main-footer"></footer>
+
+    <script src="assets/js/products.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script>
+        function renderCart() {
+            var container = document.getElementById('cart-content');
+
+            if (!cart || cart.length === 0) {
+                container.innerHTML =
+                    '<div class="cart-empty">' +
+                        '<div class="cart-empty__icon">' +
+                            '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>' +
+                        '</div>' +
+                        '<h2 class="cart-empty__title">Votre panier est vide</h2>' +
+                        '<p class="cart-empty__text">Découvrez nos produits premium</p>' +
+                        '<a href="boutique.html" class="btn btn--primary btn--sm">Explorer la boutique</a>' +
+                    '</div>';
+                return;
+            }
+
+            var html = '<div class="cart-items">';
+            var totalItems = 0;
+
+            cart.forEach(function(item) {
+                var product = getProductById(item.id);
+                if (!product) return;
+
+                var qty = item.qty || 1;
+                totalItems += qty;
+                var condition = item.condition || 'Neuf';
+
+                // Bouton "-" : désactivé quand qty=1
+                var minusBtnDisabled = qty <= 1 ? ' disabled aria-disabled="true"' : '';
+
+                html +=
+                    '<div class="cart-item">' +
+                        '<div class="cart-item__image">' +
+                            '<img src="' + escapeHTML(product.image) + '" alt="' + escapeHTML(product.name) + '" loading="lazy" onerror="handleImageError(this)">' +
+                        '</div>' +
+                        '<div class="cart-item__info">' +
+                            '<div class="cart-item__name">' + escapeHTML(product.name) + '</div>' +
+                            '<div class="cart-item__meta" style="display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-2); margin-bottom:var(--space-2);">' + 
+                                escapeHTML(product.brand) + ' • ' + escapeHTML(product.category) + ' • ' +
+                                '<select class="form-input" style="display:inline-block; width:auto; padding:2px 8px; font-size:0.75rem; line-height:1; height:auto; background:var(--slate-900); border-radius:var(--radius-md); border-color:var(--border-color); color:var(--text-primary); cursor:pointer;" ' +
+                                        'onchange="updateCartCondition(\'' + escapeHTML(item.id) + '\', \'' + escapeHTML(condition) + '\', this.value); renderCart()">' +
+                                    '<option value="Neuf"' + (condition === 'Neuf' ? ' selected' : '') + '>Neuf</option>' +
+                                    '<option value="Occasion"' + (condition === 'Occasion' ? ' selected' : '') + '>Occasion</option>' +
+                                '</select>' +
+                            '</div>' +
+                            '<div class="cart-item__controls">' +
+                                '<div class="qty-control">' +
+                                    '<button class="qty-control__btn" onclick="updateCartQty(\'' + escapeHTML(item.id) + '\', ' + (qty - 1) + ', \'' + escapeHTML(condition) + '\'); renderCart()"' + minusBtnDisabled + ' aria-label="Réduire la quantité">−</button>' +
+                                    '<span class="qty-control__value" aria-label="Quantité">' + qty + '</span>' +
+                                    '<button class="qty-control__btn" onclick="updateCartQty(\'' + escapeHTML(item.id) + '\', ' + (qty + 1) + ', \'' + escapeHTML(condition) + '\'); renderCart()" aria-label="Augmenter la quantité">+</button>' +
+                                '</div>' +
+                                '<button class="cart-item__remove" onclick="removeFromCart(\'' + escapeHTML(item.id) + '\', \'' + escapeHTML(condition) + '\'); renderCart()" aria-label="Supprimer ' + escapeHTML(product.name) + '">Supprimer</button>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="cart-item__price">Prix à confirmer</div>' +
+                    '</div>';
+            });
+
+            html += '</div>';
+
+            var cartDetails = "*Articles sélectionnés :*\n";
+            cart.forEach(function(item) {
+                var prod = getProductById(item.id);
+                var cond = item.condition || 'Neuf';
+                if (prod) {
+                    cartDetails += "- " + prod.name + " (" + cond + ") (x" + (item.qty || 1) + ")\n";
+                }
+            });
+
+            // Gérer le Code Promo
+            var promoData = JSON.parse(sessionStorage.getItem('toure_promo'));
+            var promoHTML = '';
+            var promoText = '';
+            if (promoData) {
+                promoHTML = 
+                    '<div style="color:var(--emerald-400); font-size:0.875rem; font-weight:500; display:flex; align-items:center; gap:var(--space-2); margin-top:var(--space-3);">' +
+                        '<span>Code appliqué : <strong>' + escapeHTML(promoData.code) + '</strong> (' + escapeHTML(promoData.details.label) + ')</span>' +
+                        '<button onclick="removePromoCode(); renderCart()" style="color:var(--red-400); font-size:0.75rem; text-decoration:underline;">[Retirer]</button>' +
+                    '</div>';
+                promoText = "\nCode Promo appliqué : " + promoData.code + " (" + promoData.details.label + ")\n";
+            } else {
+                promoHTML = 
+                    '<div class="promo-box" style="margin-top:var(--space-4); max-width:320px;">' +
+                        '<div style="display:flex; gap:var(--space-2);">' +
+                            '<input type="text" id="promo-input" class="form-input" style="padding:6px 12px; font-size:0.875rem;" placeholder="Code promo" aria-label="Code promo">' +
+                            '<button onclick="applyPromoCode()" class="btn btn--outline" style="padding:6px 12px; font-size:0.875rem; border-radius:var(--radius-lg);">Appliquer</button>' +
+                        '</div>' +
+                        '<div id="promo-status" style="font-size:0.75rem; margin-top:4px;"></div>' +
+                    '</div>';
+            }
+
+            // Summary
+            html +=
+                '<div class="cart-summary" style="margin-top:var(--space-8); border-top:1px solid var(--border-color); padding-top:var(--space-6);">' +
+                    '<div>' +
+                        '<div class="cart-summary__total-label">Total articles sélectionnés</div>' +
+                        '<div class="cart-summary__total-value">' + totalItems + '</div>' +
+                        promoHTML +
+                    '</div>' +
+                    '<div class="cart-summary__actions">' +
+                        '<button onclick="clearCart(); renderCart()" class="btn btn--outline">Vider le panier</button>' +
+                        '<a href="checkout.html" class="btn btn--primary">Passer à la commande</a>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="cart-summary__whatsapp">' +
+                    '<a href="' + getWhatsAppLink('Ma sélection complète de produits', cartDetails + promoText) + '" target="_blank" rel="noopener noreferrer">' +
+                        'Ou envoyer directement ma sélection sur WhatsApp' +
+                    '</a>' +
+                '</div>';
+
+            container.innerHTML = html;
+            updateCartCount();
+        }
+
+        function applyPromoCode(forcedCode) {
+            var inputEl = document.getElementById('promo-input');
+            var code = (forcedCode || (inputEl ? inputEl.value : '')).trim().toUpperCase();
+            var statusEl = document.getElementById('promo-status');
+            if (!code) return;
+
+            if (PROMO_CODES && PROMO_CODES[code]) {
+                var promo = PROMO_CODES[code];
+                sessionStorage.setItem('toure_promo', JSON.stringify({ code: code, details: promo }));
+                showToast('Code promo appliqué : ' + promo.label, 'success');
+                renderCart();
+            } else {
+                if (statusEl) {
+                    statusEl.textContent = 'Code promo invalide';
+                    statusEl.style.color = 'var(--red-400)';
+                }
+                sessionStorage.removeItem('toure_promo');
+            }
+        }
+
+        function removePromoCode() {
+            sessionStorage.removeItem('toure_promo');
+            showToast('Code promo retiré', 'success');
+        }
+
+        window.applyPromoCode = applyPromoCode;
+        window.removePromoCode = removePromoCode;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderNavbar('');
+            renderFooter('minimal');
+            renderCart();
+        });
+    </script>
+</body>
+</html>

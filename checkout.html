@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finaliser ma commande • Touré Apple Store</title>
+    <meta name="description" content="Finalisez votre commande chez Touré Apple Store. Livraison à Cotonou et partout au Bénin. Paiement MTN Moov ou espèces.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="icon" href="assets/images/logo.png">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Aller au contenu principal</a>
+
+    <nav class="navbar" id="main-nav" role="navigation" aria-label="Navigation principale"></nav>
+
+    <main id="main-content">
+        <div style="max-width:672px;margin:0 auto;padding:var(--space-10) var(--container-px) var(--space-16);">
+            <h1 class="page-title" style="font-size:2rem;">Finaliser ma commande</h1>
+            <p class="page-subtitle" style="margin-bottom:var(--space-8);">Remplissez vos informations. Nous vous contacterons rapidement sur WhatsApp pour confirmer les prix, la disponibilité et organiser la livraison.</p>
+
+            <form id="checkout-form" class="checkout-form" novalidate>
+                <div class="form-row" style="grid-template-columns:1fr 1fr;">
+                    <div class="form-group">
+                        <label for="fullName">NOM COMPLET</label>
+                        <input type="text" id="fullName" required class="form-input" autocomplete="name">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">NUMÉRO DE TÉLÉPHONE</label>
+                        <input type="tel" id="phone" value="+229 " required class="form-input" autocomplete="tel">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="address">ADRESSE DE LIVRAISON</label>
+                    <input type="text" id="address" required placeholder="Quartier, rue, ville" class="form-input" autocomplete="street-address">
+                </div>
+
+                <div class="form-row" style="grid-template-columns:1fr 1fr;">
+                    <div class="form-group">
+                        <label for="payment">MODE DE PAIEMENT PRÉFÉRÉ</label>
+                        <select id="payment" required class="form-input">
+                            <option value="MTN Moov">MTN Moov (Mobile Money)</option>
+                            <option value="Espèces à la livraison">Espèces à la livraison</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="deliveryTime">DATE / HEURE SOUHAITÉE (optionnel)</label>
+                        <input type="text" id="deliveryTime" placeholder="Ex: Ce week-end, après 17h" class="form-input">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="note">NOTE / COMMENTAIRE</label>
+                    <textarea id="note" rows="3" placeholder="Ex: J'aimerais la version noire du MacBook..." class="form-input"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn--whatsapp btn--full btn--lg" style="margin-top:var(--space-4);">
+                    Envoyer ma commande sur WhatsApp
+                </button>
+
+                <p class="checkout-note">Vous serez redirigé vers WhatsApp avec toutes les informations pré-remplies.</p>
+            </form>
+        </div>
+    </main>
+
+    <footer id="main-footer"></footer>
+
+    <script src="assets/js/products.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script>
+        function submitOrder(e) {
+            e.preventDefault();
+
+            var name = document.getElementById('fullName').value.trim();
+            var phone = document.getElementById('phone').value.trim();
+            var address = document.getElementById('address').value.trim();
+            var payment = document.getElementById('payment').value;
+            var deliveryTime = document.getElementById('deliveryTime').value.trim();
+            var note = document.getElementById('note').value.trim();
+
+            // Validation basique
+            if (!name || !phone || !address) {
+                showToast('Veuillez remplir tous les champs obligatoires', 'error');
+                return;
+            }
+
+            // Validation du numéro de téléphone béninois (8 à 10 chiffres après indicatif)
+            var phoneClean = phone.replace(/[\s\-\(\)]+/g, '');
+            var phoneRegex = /^(\+229\d{8,10}|\d{8,10})$/;
+            if (!phoneRegex.test(phoneClean)) {
+                showToast('Veuillez entrer un numéro de téléphone béninois valide (8 chiffres minimum)', 'error');
+                return;
+            }
+
+            // Construire le message WhatsApp (encodage cohérent)
+            var message = "Bonjour Touré Apple Store,\n\n";
+            message += "Je souhaite passer commande.\n\n";
+            message += "*Informations client :*\n";
+            message += "Nom : " + name + "\n";
+            message += "Téléphone : " + phone + "\n";
+            message += "Adresse : " + address + "\n";
+            message += "Paiement : " + payment + "\n";
+
+            if (deliveryTime) message += "Livraison souhaitée : " + deliveryTime + "\n";
+            if (note) message += "Note : " + note + "\n\n";
+
+            if (cart && cart.length > 0) {
+                message += "\n*Produits sélectionnés :*\n";
+                cart.forEach(function(item) {
+                    var prod = getProductById(item.id);
+                    var cond = item.condition || 'Neuf';
+                    if (prod) {
+                        message += "- " + prod.name + " (" + cond + ") (x" + (item.qty || 1) + ")\n";
+                    }
+                });
+            } else {
+                message += "\n(Aucun produit dans le panier - veuillez me conseiller)\n";
+            }
+
+            // Gérer le Code Promo
+            var promoData = JSON.parse(sessionStorage.getItem('toure_promo'));
+            if (promoData) {
+                message += "\n*Code Promo appliqué :* " + promoData.code + " (" + promoData.details.label + ")\n";
+            }
+
+            message += "\nMerci de me confirmer les prix, la disponibilité et les frais de livraison.";
+
+            var whatsappURL = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
+
+            // Ouvrir WhatsApp
+            window.open(whatsappURL, '_blank');
+
+            // CORRIGÉ : afficher une confirmation au lieu de clearCart() + redirect automatique
+            showConfirmation();
+        }
+
+        function showConfirmation() {
+            var overlay = document.createElement('div');
+            overlay.className = 'confirmation-overlay';
+            overlay.innerHTML =
+                '<div class="confirmation-card">' +
+                    '<div class="confirmation-card__icon">' +
+                        '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>' +
+                    '</div>' +
+                    '<h2 class="confirmation-card__title">Commande envoyée !</h2>' +
+                    '<p class="confirmation-card__text">Votre commande a été pré-remplie sur WhatsApp. Envoyez-la pour que nous puissions traiter votre demande.</p>' +
+                    '<div class="confirmation-card__actions">' +
+                        '<button class="btn btn--primary btn--full" onclick="clearCart(); sessionStorage.removeItem(\'toure_promo\'); window.location.href=\'index.html\';">J\'ai bien envoyé — vider le panier</button>' +
+                        '<button class="btn btn--outline btn--full" onclick="this.closest(\'.confirmation-overlay\').remove()">Revenir au formulaire</button>' +
+                    '</div>' +
+                '</div>';
+
+            document.body.appendChild(overlay);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderNavbar('');
+            renderFooter('minimal');
+            updateCartCount();
+
+            document.getElementById('checkout-form').addEventListener('submit', submitOrder);
+        });
+    </script>
+</body>
+</html>

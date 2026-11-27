@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>À propos • Touré Apple Store</title>
+    <meta name="description" content="Découvrez Touré Apple Store, votre partenaire de confiance à Cotonou pour les smartphones, MacBook et PlayStation authentiques. Livraison au Bénin.">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="À propos — Touré Apple Store">
+    <meta property="og:description" content="Votre partenaire de confiance à Cotonou pour la technologie premium.">
+    <meta property="og:image" content="assets/images/logo.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="icon" href="assets/images/logo.png">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Aller au contenu principal</a>
+
+    <nav class="navbar" id="main-nav" role="navigation" aria-label="Navigation principale"></nav>
+
+    <main id="main-content">
+        <div class="container" style="padding-top:var(--space-14);padding-bottom:var(--space-20);">
+            <div style="max-width:768px;">
+                <div class="about-header__label">DEPUIS COTONOU</div>
+                <h1 class="about-header__title">Nous rendons la technologie premium accessible au Bénin.</h1>
+
+                <div class="about-prose">
+                    <p>Touré Apple Store est né de la passion pour les produits Apple et les meilleures technologies mobiles. Nous sélectionnons rigoureusement chaque appareil pour vous offrir une expérience d'achat premium, transparente et locale.</p>
+
+                    <p>Que vous soyez un professionnel à Cotonou, un étudiant à Porto-Novo ou une famille à Parakou, nous livrons partout au Bénin avec un service après-vente réactif et humain.</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card__value">100%</div>
+                    <div class="stat-card__title">Produits authentiques</div>
+                    <p class="stat-card__text">Importés via les canaux officiels. Garantie constructeur</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card__value">+712</div>
+                    <div class="stat-card__title">Clients satisfaits</div>
+                    <p class="stat-card__text">Des centaines de Béninois nous font confiance pour leurs Smartphones, Accessoires, MacBook et PlayStation.</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card__value">15 min</div>
+                    <div class="stat-card__title">Réponse WhatsApp</div>
+                    <p class="stat-card__text">Nous répondons rapidement à toutes vos demandes de devis et questions techniques.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer id="main-footer"></footer>
+
+    <script src="assets/js/products.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            renderNavbar('apropos');
+            renderFooter('minimal');
+            updateCartCount();
+        });
+    </script>
+</body>
+</html>

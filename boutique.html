@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boutique • Touré Apple Store</title>
+    <meta name="description" content="Découvrez notre catalogue de smartphones iPhone, Samsung, Tecno, MacBook et PlayStation. Produits authentiques, livraison partout au Bénin.">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Boutique — Touré Apple Store">
+    <meta property="og:description" content="Smartphones, MacBook et PlayStation authentiques à Cotonou.">
+    <meta property="og:image" content="assets/images/logo.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="icon" href="assets/images/logo.png">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Aller au contenu principal</a>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="main-nav" role="navigation" aria-label="Navigation principale"></nav>
+
+    <main id="main-content">
+        <div class="container" style="padding-top:var(--space-10);padding-bottom:var(--space-16);">
+            <!-- Header -->
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Boutique</h1>
+                    <p class="page-subtitle" id="active-category-label">Découvrez notre sélection de produits</p>
+                </div>
+
+                <!-- Search -->
+                <div class="search-box" style="max-width:320px;">
+                    <input type="text" id="search-input"
+                           class="search-box__input"
+                           placeholder="Rechercher iPhone, MacBook, PS..."
+                           aria-label="Rechercher un produit">
+                    <svg class="search-box__icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 01-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Filter bar -->
+            <div class="filter-bar">
+                <div id="results-count" class="filter-bar__count" aria-live="polite"></div>
+                <select id="sort-select" class="filter-bar__sort" aria-label="Trier les produits">
+                    <option value="popular">Meilleures ventes</option>
+                    <option value="name-asc">Nom A → Z</option>
+                    <option value="stock-desc">Stock disponible</option>
+                </select>
+            </div>
+
+            <!-- Products Grid -->
+            <div id="products-grid" class="products-grid" aria-label="Liste des produits">
+                <!-- Rempli par JS -->
+            </div>
+        </div>
+    </main>
+
+    <footer id="main-footer"></footer>
+
+    <script src="assets/js/products.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script>
+        var currentFilters = {
+            search: '',
+            category: ''
+        };
+
+        function renderProducts() {
+            var container = document.getElementById('products-grid');
+
+            // IMPORTANT: copier le tableau pour éviter de muter l'original
+            var toShow = products.slice();
+
+            // Filtre par catégorie (corrigé — était ignoré avant)
+            if (currentFilters.category) {
+                toShow = toShow.filter(function(p) {
+                    return p.category === currentFilters.category;
+                });
+            }
+
+            // Filtre par recherche
+            if (currentFilters.search) {
+                var q = currentFilters.search;
+                toShow = toShow.filter(function(p) {
+                    return p.name.toLowerCase().indexOf(q) !== -1 ||
+                           p.brand.toLowerCase().indexOf(q) !== -1 ||
+                           p.description.toLowerCase().indexOf(q) !== -1;
+                });
+            }
+
+            // Tri (sur la copie, pas l'original)
+            var sortMode = document.getElementById('sort-select').value;
+            if (sortMode === 'name-asc') {
+                toShow.sort(function(a, b) { return a.name.localeCompare(b.name); });
+            } else if (sortMode === 'stock-desc') {
+                toShow.sort(function(a, b) { return b.stock - a.stock; });
+            } else {
+                toShow.sort(function(a, b) {
+                    return ((b.popular ? 1 : 0) - (a.popular ? 1 : 0)) || (b.stock - a.stock);
+                });
+            }
+
+            // Count
+            var count = toShow.length;
+            document.getElementById('results-count').textContent =
+                count + ' produit' + (count > 1 ? 's' : '') + ' trouvé' + (count > 1 ? 's' : '');
+
+            if (count === 0) {
+                container.innerHTML =
+                    '<div class="empty-state">' +
+                        '<p class="empty-state__text">Aucun produit ne correspond à vos critères.</p>' +
+                        '<button class="empty-state__btn" onclick="clearFilters()">Effacer les filtres</button>' +
+                    '</div>';
+                return;
+            }
+
+            container.innerHTML = toShow.map(function(product) {
+                var popularBadge = product.popular
+                    ? '<span class="product-card__badge product-card__badge--left">POPULAIRE</span>'
+                    : '';
+
+                return '<div class="product-card">' +
+                    '<a href="#" onclick="openProductModal(\'' + escapeHTML(product.id) + '\'); return false;" style="display:block;color:inherit;">' +
+                        '<div class="product-card__image-wrap">' +
+                            '<img src="' + escapeHTML(product.image) + '" alt="' + escapeHTML(product.name) + '" ' +
+                                 'class="product-card__image" loading="lazy" onerror="handleImageError(this)">' +
+                            popularBadge +
+                        '</div>' +
+                        '<div class="product-card__body" style="padding-bottom:0;">' +
+                            '<div class="product-card__brand">' + escapeHTML(product.brand) + '</div>' +
+                            '<h3 class="product-card__name">' + escapeHTML(product.name) + '</h3>' +
+                            '<p class="product-card__desc">' + escapeHTML(product.description) + '</p>' +
+                        '</div>' +
+                    '</a>' +
+                    '<div class="product-card__body" style="padding-top:0;margin-top:auto;">' +
+                        '<div class="product-card__footer">' +
+                            '<div class="product-card__price-label">Prix sur demande</div>' +
+                            '<div class="product-card__actions">' +
+                                '<a href="' + getWhatsAppLink(product.name) + '" target="_blank" rel="noopener noreferrer" class="btn btn--whatsapp btn--sm" style="flex:1;text-align:center;background:var(--emerald-600);">WhatsApp</a>' +
+                            '</div>' +
+                            '<button class="product-card__add-btn" onclick="openProductModal(\'' + escapeHTML(product.id) + '\')">' +
+                                '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>' +
+                                'Détails &amp; État' +
+                            '</button>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        // Handler d'ajout au panier (utilise currentTarget, pas event.target)
+        function handleAddToCart(btn) {
+            var productId = btn.getAttribute('data-product-id');
+            addToCart(productId);
+            var originalText = btn.innerHTML;
+            btn.textContent = 'Ajouté ✓';
+            setTimeout(function() { btn.innerHTML = originalText; }, 1200);
+        }
+
+        function clearFilters() {
+            document.getElementById('search-input').value = '';
+            currentFilters.search = '';
+            currentFilters.category = '';
+            document.getElementById('active-category-label').textContent = 'Découvrez notre sélection de produits';
+            // Mettre à jour l'URL
+            window.history.replaceState({}, '', 'boutique.html');
+            renderProducts();
+        }
+
+        function initBoutique() {
+            renderNavbar('boutique');
+            renderFooter('minimal');
+
+            // Écouteur recherche (input, pas juste Enter)
+            document.getElementById('search-input').addEventListener('input', function() {
+                currentFilters.search = this.value.toLowerCase().trim();
+                renderProducts();
+            });
+
+            document.getElementById('sort-select').addEventListener('change', function() {
+                renderProducts();
+            });
+
+            // Charger depuis URL params
+            var urlParams = new URLSearchParams(window.location.search);
+            var searchParam = urlParams.get('search');
+            var catParam = urlParams.get('category');
+
+            if (searchParam) {
+                document.getElementById('search-input').value = searchParam;
+                currentFilters.search = searchParam.toLowerCase();
+            }
+
+            // CORRIGÉ : le filtre catégorie est maintenant appliqué
+            if (catParam) {
+                currentFilters.category = catParam;
+                document.getElementById('active-category-label').textContent =
+                    'Catégorie : ' + catParam;
+            }
+
+            renderProducts();
+            updateCartCount();
+        }
+
+        document.addEventListener('DOMContentLoaded', initBoutique);
+    </script>
+</body>
+</html>

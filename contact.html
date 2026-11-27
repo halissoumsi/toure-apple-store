@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact • Touré Apple Store</title>
+    <meta name="description" content="Contactez Touré Apple Store à Cotonou. WhatsApp, adresse, horaires. Réponse sous 10 minutes pour vos questions sur smartphones, MacBook et PlayStation.">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Contact — Touré Apple Store">
+    <meta property="og:description" content="Contactez-nous sur WhatsApp pour vos smartphones et MacBook.">
+    <meta property="og:image" content="assets/images/logo.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="icon" href="assets/images/logo.png">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Aller au contenu principal</a>
+
+    <nav class="navbar" id="main-nav" role="navigation" aria-label="Navigation principale"></nav>
+
+    <main id="main-content">
+        <div class="container" style="padding-top:var(--space-12);padding-bottom:var(--space-16);">
+            <div style="max-width:640px;">
+                <h1 class="page-title" style="font-size:clamp(2rem,5vw,3.75rem);letter-spacing:-0.04em;">Contactez-nous</h1>
+                <p class="page-subtitle--lg" style="margin-top:var(--space-3);">Nous sommes à votre écoute pour tous vos besoins en smartphones, MacBook et PlayStation.</p>
+            </div>
+
+            <div class="contact-grid">
+                <!-- Infos contact -->
+                <div class="contact-info">
+                    <div>
+                        <div class="contact-info__label">WHATSAPP (RECOMMANDÉ)</div>
+                        <a href="https://wa.me/22966982856" target="_blank" rel="noopener noreferrer" class="contact-info__phone">+229 66 98 28 56</a>
+                        <div class="contact-info__note">Réponse généralement sous 10 minutes</div>
+                    </div>
+
+                    <div>
+                        <div class="contact-info__label">ADRESSE</div>
+                        <div class="contact-info__value">Cotonou, Littoral, Bénin</div>
+                    </div>
+
+                    <div>
+                        <div class="contact-info__label">HORAIRES</div>
+                        <div class="contact-info__value">Lundi – Dimanche<br>08:00 – 22:00</div>
+                    </div>
+
+                    <div class="contact-info__divider">
+                        Paiement accepté : <strong>MTN, Moov</strong> et espèces à la boutique ou à la livraison.
+                    </div>
+                </div>
+
+                <!-- Formulaire avec labels accessibles -->
+                <div>
+                    <form id="contact-form" class="contact-form">
+                        <div class="contact-form__row" style="grid-template-columns:1fr 1fr;">
+                            <div class="form-group">
+                                <label for="contact-name" class="sr-only">Votre nom</label>
+                                <input type="text" id="contact-name" placeholder="Votre nom" required class="form-input" autocomplete="name">
+                            </div>
+                            <div class="form-group">
+                                <label for="contact-phone" class="sr-only">Votre téléphone</label>
+                                <input type="tel" id="contact-phone" placeholder="Votre téléphone" required class="form-input" autocomplete="tel">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="contact-message" class="sr-only">Votre message</label>
+                            <textarea id="contact-message" rows="5" placeholder="Votre message ou question..." required class="form-input"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn--whatsapp btn--full btn--lg">Envoyer via WhatsApp</button>
+                    </form>
+                    <p class="contact-form__note">Votre message sera directement envoyé sur notre WhatsApp professionnel.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer id="main-footer"></footer>
+
+    <script src="assets/js/products.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script>
+        function sendContactMessage(e) {
+            e.preventDefault();
+
+            var name = document.getElementById('contact-name').value.trim();
+            var phone = document.getElementById('contact-phone').value.trim();
+            var message = document.getElementById('contact-message').value.trim();
+
+            if (!name || !phone || !message) {
+                showToast('Veuillez remplir tous les champs', 'error');
+                return;
+            }
+
+            // Validation du numéro de téléphone béninois
+            var phoneClean = phone.replace(/[\s\-\(\)]+/g, '');
+            var phoneRegex = /^(\+229\d{8,10}|\d{8,10})$/;
+            if (!phoneRegex.test(phoneClean)) {
+                showToast('Veuillez entrer un numéro de téléphone béninois valide', 'error');
+                return;
+            }
+
+            // Encodage cohérent (pas de mélange %0A + encodeURIComponent)
+            var text = "Bonjour Touré Apple Store,\n\n";
+            text += "Nom : " + name + "\n";
+            text += "Téléphone : " + phone + "\n";
+            text += "Message : " + message + "\n\n";
+            text += "Merci de me répondre rapidement.";
+
+            window.open("https://wa.me/22966982856?text=" + encodeURIComponent(text), '_blank');
+
+            showToast('Message pré-rempli sur WhatsApp !', 'success');
+            e.target.reset();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderNavbar('contact');
+            renderFooter('minimal');
+            updateCartCount();
+
+            document.getElementById('contact-form').addEventListener('submit', sendContactMessage);
+        });
+    </script>
+</body>
+</html>
